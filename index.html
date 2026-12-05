@@ -26,7 +26,6 @@
     <button type="button" class="aa-btn" aria-haspopup="dialog" aria-controls="display" aria-label="Display settings">Aa</button>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Site">
-      <a href="#about">About</a>
       <a href="#programme">Programme</a>
     </nav>
   </header>
@@ -39,33 +38,22 @@
       <p class="hero-tag">The CHI 2027 programme, in your pocket.</p>
       <div class="hero-cta">
         <a class="btn gold" href="#programme">Browse the programme</a>
-        <a class="btn line" href="#about">About the conference</a>
+        <a class="btn line" href="https://chi2027.acm.org/">Official CHI 2027 site</a>
       </div>
     </div>
     <p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_at_night.jpg">Dllu</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
   </section>
 
-  <section id="about" class="band" aria-labelledby="about-h">
-    <div class="wrap two">
-      <div>
-        <h2 id="about-h">Welcome to CHI 2027 in Pittsburgh!</h2>
-        <blockquote class="welcome">
-        <p>We are delighted to bring the ACM Conference on Human Factors in Computing Systems to a city shaped by reinvention, creativity, and collaboration bridging technology, design, industry, and the arts. Nestled at the confluence of the Allegheny and Monongahela Rivers, Pittsburgh is a captivating blend of industrial charm and modern vibrancy. This iconic American city has transformed from a steel-city powerhouse into a thriving cultural and technology hub, with stunning architecture, riverfront parks, and world-class museums and universities.</p>
-        <p>We look forward to welcoming researchers, practitioners, students, and creators from around the world to share ideas, build community, and imagine the future of human-computer interaction together. Whether this is your first CHI or one of many, we hope CHI 2027 will be a warm, inspiring, and memorable gathering for everyone who joins us.</p>
-        <footer class="sign">Amy Ogan &amp; Anind Dey<br><span>CHI 2027 General Chairs</span></footer>
-        </blockquote>
-        <p><a href="https://chi2027.acm.org/">Official CHI 2027 website</a></p>
+  <section id="programme" class="prog-section" aria-labelledby="prog-h">
+    <div class="dial-bar" id="dial-bar">
+      <div id="dial" class="dial" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="" aria-describedby="dial-help">
+        <div class="dial-rotor" id="dial-rotor" aria-hidden="true"></div>
+        <div class="dial-arch" aria-hidden="true"></div>
+        <div class="dial-pill" aria-hidden="true"><span id="dial-day">&nbsp;</span><strong id="dial-time">&nbsp;</strong></div>
       </div>
-      <dl class="facts">
-        <div><dt>When</dt><dd>Monday 10 to Friday 14 May 2027</dd></div>
-        <div><dt>Where</dt><dd>David L. Lawrence Convention Center, downtown Pittsburgh</dd></div>
-        <div><dt>The venue</dt><dd>The first LEED-certified convention centre in North America</dd></div>
-        <div><dt>Programme</dt><dd id="fact-programme">Loading…</dd></div>
-      </dl>
+      <p id="dial-help" class="sr-only">Use the left and right arrow keys to move through time slots. The programme below scrolls to the selected time.</p>
+      <div class="dial-list" id="dial-list" role="group" aria-label="Time slots"></div>
     </div>
-  </section>
-
-  <section id="programme" class="band alt" aria-labelledby="prog-h">
     <div class="wrap">
       <div class="disc-head">
         <h2 id="prog-h">Programme</h2>
@@ -80,20 +68,6 @@
         <input id="pq" type="search" autocomplete="off" placeholder="Search sessions, papers, people, rooms">
         <button type="submit" class="go" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
       </form>
-      <div class="dial-wrap">
-        <div class="dial-head">
-          <p class="dial-title" id="dial-label">When</p>
-          <button type="button" id="dial-all" class="dial-all" aria-pressed="true">Whole week</button>
-        </div>
-        <div id="dial" class="dial" role="listbox" tabindex="0" aria-labelledby="dial-label" aria-describedby="dial-help">
-          <div class="dial-ticks" id="dial-ticks" aria-hidden="true"></div>
-          <div class="dial-pill" id="dial-pill" aria-hidden="true">All week</div>
-          <div class="dial-stickers" id="dial-stickers" aria-hidden="true"></div>
-          <div id="dial-options" class="sr-only"></div>
-        </div>
-        <p id="dial-help" class="dial-help">Drag, scroll or use the arrow keys to move along the week. Home and End jump to the first and last slot.</p>
-        <ol id="dial-list" class="dial-list" aria-label="Time slots"></ol>
-      </div>
       <div class="tabrow">
         <div class="ptabs" id="pdays" role="group" aria-label="Day" hidden></div>
         <button type="button" id="filters-btn" class="filters-btn" aria-expanded="false" aria-controls="filters">

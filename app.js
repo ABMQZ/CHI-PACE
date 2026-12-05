@@ -57,7 +57,6 @@ async function load(key) {
   state.saved = new Set(store.get('saved:' + key, []).filter((id) => ids.has(id)));
   $('#status').textContent = '';
   const sessions = state.data.sessions.length;
-  $('#fact-programme').textContent = `${state.data.items.length.toLocaleString('en')} items in ${sessions.toLocaleString('en')} sessions (${FEEDS[key].label})`;
   setupProgramme();
 }
 
@@ -161,7 +160,7 @@ function renderProgramme() {
   $('#export').disabled = state.saved.size === 0;
   const words = prog.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const now = nowMs();
-  const inDay = (ms) => (!prog.slotOn || ms === prog.slots[prog.cursor]) && (!prog.soon || (Number.isFinite(ms) && ms >= now - 15 * 60000 && ms <= now + 90 * 60000));
+  const inDay = (ms) => (!prog.soon || (Number.isFinite(ms) && ms >= now - 15 * 60000 && ms <= now + 90 * 60000));
   const typeOk = (t) => !prog.types.size || prog.types.has(t);
   const nf = prog.types.size + (prog.soon ? 1 : 0) + (prog.onlySaved ? 1 : 0) + (prog.awards ? 1 : 0);
   $('#filter-n').hidden = nf === 0; $('#filter-n').textContent = nf;
@@ -177,99 +176,122 @@ function renderProgramme() {
       (!words.length || words.every((w) => `${it.title} ${it.keywords.join(' ')} ${it.authors.map((a) => a.name).join(' ')} ${it.room} ${it.session}`.toLowerCase().includes(w))));
     sortList(list, (it) => it.title);
   }
-  const shown = list.slice(0, prog.limit);
+  const grouped = prog.sort === 'time';
+  const shown = grouped ? list : list.slice(0, prog.limit);
   $('#pcount').textContent = `${list.length.toLocaleString('en')} ${prog.mode === 'session' ? 'sessions' : 'papers and talks'}${list.length > shown.length ? `, showing ${shown.length}` : ''}`;
-  $('#plist').replaceChildren(...shown.map((x) => (prog.mode === 'session' ? sessionCard(x) : itemCard(x))));
+  const rows = [];
+  let last = null;
+  for (const x of shown) {
+    if (grouped && Number.isFinite(x.start) && x.start !== last) {
+      last = x.start;
+      rows.push(el('li', { class: 'slot-h', 'data-ms': String(x.start) }, el('h3', {}, state.fmt.day(x.start), ' ', el('strong', {}, state.fmt.time(x.start)))));
+    }
+    rows.push(prog.mode === 'session' ? sessionCard(x) : itemCard(x));
+  }
+  $('#plist').replaceChildren(...rows);
+  if (state.data && prog.slots.length) updateDial();
   $('#pmore').hidden = list.length <= shown.length;
 }
 
-// ---------- bridge dial ----------
+// ---------- bridge dial: a time picker that drives the list ----------
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const dialGeo = { R: 900, step: 4 };
+let syncing = false;
 function slotLabel(ms) { return `${state.fmt.day(ms)} ${state.fmt.time(ms)}`; }
 function setupDial() {
   prog.slots = [...new Set(state.data.sessions.map((x) => x.start).filter(Number.isFinite))].sort((a, b) => a - b);
-  prog.cursor = 0; prog.slotOn = false;
-  const opts = prog.slots.map((ms, i) => {
-    const n = state.data.sessions.filter((x) => x.start === ms).length;
-    return el('div', { role: 'option', id: `slot-${i}`, 'aria-selected': 'false' }, `${slotLabel(ms)}, ${n} session${n === 1 ? '' : 's'}`);
-  });
-  $('#dial-options').replaceChildren(...opts);
-  $('#dial-list').replaceChildren(...prog.slots.map((ms, i) => el('li', {}, el('button', { type: 'button', 'data-i': i, 'aria-pressed': 'false', onclick: () => pickSlot(i) }, slotLabel(ms)))));
-  renderDial();
+  prog.cursor = 0;
+  buildRotor();
+  $('#dial-list').replaceChildren(...prog.slots.map((ms, i) => el('button', { type: 'button', 'data-i': i, onclick: () => pickSlot(i, true) }, slotLabel(ms))));
+  updateDial();
 }
-function pickSlot(i) {
-  if (!prog.slots.length) return;
-  prog.cursor = Math.max(0, Math.min(prog.slots.length - 1, i));
-  prog.slotOn = true; prog.limit = 60;
-  renderDial(); renderProgramme();
-  announce(`${slotLabel(prog.slots[prog.cursor])}. ${$('#pcount').textContent}`);
-}
-function renderDial() {
+function buildRotor() {
   const dial = $('#dial');
   const w = dial.clientWidth || 360;
-  const narrow = w < 500;
-  const K = narrow ? 3 : 6;
-  const R = narrow ? w * 1.1 : Math.min(w * 0.8, 620);
-  const step = narrow ? 16 : 64 / K;
-  const top = 26;
-  const ticks = [];
-  for (let k = -K - 1; k <= K + 1; k++) {
-    const i = prog.cursor + k;
-    if (i < 0 || i >= prog.slots.length) continue;
-    const ms = prog.slots[i];
-    const a = (k * step) * Math.PI / 180;
-    const x = R * Math.sin(a), y = top + R * (1 - Math.cos(a));
+  dialGeo.R = Math.max(w * 0.95, 520);
+  dialGeo.step = (78 / dialGeo.R) * 180 / Math.PI;
+  dial.style.setProperty('--R', dialGeo.R + 'px');
+  const parts = [];
+  prog.slots.forEach((ms, i) => {
     const newDay = i === 0 || state.fmt.key(prog.slots[i - 1]) !== state.fmt.key(ms);
-    const fade = Math.max(0, 1 - Math.abs(k) / (K + 1));
-    ticks.push(el('div', { class: `tick${k === 0 ? ' now' : ''}${newDay ? ' day' : ''}`, style: `left:calc(50% + ${x.toFixed(1)}px);top:${y.toFixed(1)}px;transform:translate(-50%,0) rotate(${(k * step).toFixed(2)}deg);opacity:${(0.25 + 0.75 * fade).toFixed(2)}` },
-      el('span', { class: 'bar' }), el('span', { class: 'lbl' }, newDay ? state.fmt.day(ms) : state.fmt.time(ms))));
+    const ang = i * dialGeo.step;
+    parts.push(el('div', { class: `tick${newDay ? ' day' : ''}`, 'data-i': i, style: `transform:rotate(${ang}deg) translateY(calc(-1 * var(--R)))` },
+      el('span', { class: 'lbl' }, newDay ? state.fmt.day(ms) : state.fmt.time(ms)),
+      newDay ? el('span', { class: 'lbl2' }, state.fmt.time(ms)) : null,
+      el('span', { class: 'bar' })));
+    for (const f of [1 / 3, 2 / 3]) parts.push(el('div', { class: 'tick minor', style: `transform:rotate(${ang + f * dialGeo.step}deg) translateY(calc(-1 * var(--R)))` }, el('span', { class: 'bar' })));
+  });
+  $('#dial-rotor').replaceChildren(...parts);
+  $('#dial').setAttribute('aria-valuemax', String(Math.max(0, prog.slots.length - 1)));
+}
+function updateDial() {
+  const ms = prog.slots[prog.cursor];
+  $('#dial-rotor').style.transform = `rotate(${-prog.cursor * dialGeo.step}deg)`;
+  for (const t of document.querySelectorAll('#dial-rotor .tick[data-i]')) t.classList.toggle('now', Number(t.dataset.i) === prog.cursor);
+  $('#dial-day').textContent = ms != null ? state.fmt.day(ms) : '';
+  $('#dial-time').textContent = ms != null ? state.fmt.time(ms) : '';
+  const d = $('#dial');
+  d.setAttribute('aria-valuenow', String(prog.cursor));
+  d.setAttribute('aria-valuetext', ms != null ? slotLabel(ms) : 'No sessions');
+  for (const b of document.querySelectorAll('#dial-list button')) b.setAttribute('aria-pressed', String(Number(b.dataset.i) === prog.cursor));
+  const cur = document.querySelector(`#dial-list button[data-i="${prog.cursor}"]`);
+  if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+  $('#dial-bar').classList.toggle('inactive', prog.sort !== 'time');
+}
+// Turn the dial: update it and scroll the programme to that time.
+function pickSlot(i, scroll = true) {
+  if (!prog.slots.length) return;
+  prog.cursor = Math.max(0, Math.min(prog.slots.length - 1, i));
+  updateDial();
+  if (!scroll || prog.sort !== 'time') return;
+  const ms = prog.slots[prog.cursor];
+  const heads = [...document.querySelectorAll('#plist .slot-h')];
+  const target = heads.find((h) => Number(h.dataset.ms) >= ms) || heads[heads.length - 1];
+  if (!target) return;
+  syncing = true;
+  target.scrollIntoView({ block: 'start', behavior: reduceMotion.matches || document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' });
+  clearTimeout(pickSlot.t);
+  pickSlot.t = setTimeout(() => { syncing = false; }, 700);
+}
+// Scroll the programme: the dial follows.
+function syncFromScroll() {
+  if (syncing || prog.sort !== 'time' || !prog.slots.length) return;
+  const line = $('#dial-bar').getBoundingClientRect().bottom + 8;
+  let ms = null;
+  for (const h of document.querySelectorAll('#plist .slot-h')) {
+    if (h.getBoundingClientRect().top <= line) ms = Number(h.dataset.ms); else break;
   }
-  $('#dial-ticks').replaceChildren(...ticks);
-  const cur = prog.slots[prog.cursor];
-  $('#dial-pill').textContent = prog.slotOn && cur != null ? slotLabel(cur) : 'All week';
-  $('#dial-pill').classList.toggle('off', !prog.slotOn);
-  // stickers: the sessions in the selected slot
-  const inSlot = prog.slotOn ? state.data.sessions.filter((x) => x.start === cur) : [];
-  const shown = inSlot.slice(0, 9);
-  const r2 = R - 150;
-  $('#dial-stickers').replaceChildren(...shown.map((x, j) => {
-    const a = ((j - (shown.length - 1) / 2) * 13) * Math.PI / 180;
-    const sx = r2 * Math.sin(a), sy = top + R - r2 * Math.cos(a) + 40;
-    const c = typeColor.get(x.type) || '#294270';
-    return el('span', { class: 'sticker', title: x.name, style: `left:calc(50% + ${sx.toFixed(1)}px);top:${sy.toFixed(1)}px;background:${c};transform:translate(-50%,-50%) rotate(${(j % 2 ? 8 : -8)}deg)` }, (x.type || x.name).slice(0, 2));
-  }));
-  for (const o of document.querySelectorAll('#dial-options [role=option]')) o.setAttribute('aria-selected', 'false');
-  if (prog.slotOn) { $(`#slot-${prog.cursor}`)?.setAttribute('aria-selected', 'true'); dial.setAttribute('aria-activedescendant', `slot-${prog.cursor}`); }
-  else dial.removeAttribute('aria-activedescendant');
-  $('#dial-all').setAttribute('aria-pressed', String(!prog.slotOn));
-  for (const b of document.querySelectorAll('#dial-list button')) b.setAttribute('aria-pressed', String(prog.slotOn && Number(b.dataset.i) === prog.cursor));
+  if (ms == null) return;
+  const i = prog.slots.indexOf(ms);
+  if (i >= 0 && i !== prog.cursor) { prog.cursor = i; updateDial(); }
 }
 {
   const dial = $('#dial');
   dial.addEventListener('keydown', (e) => {
-    const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 5, PageUp: -5 };
-    if (e.key in map) { e.preventDefault(); pickSlot(prog.slotOn ? prog.cursor + map[e.key] : prog.cursor); }
+    const map = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 };
+    if (e.key in map) { e.preventDefault(); pickSlot(prog.cursor + map[e.key]); }
     else if (e.key === 'Home') { e.preventDefault(); pickSlot(0); }
     else if (e.key === 'End') { e.preventDefault(); pickSlot(prog.slots.length - 1); }
-    else if (e.key === 'Escape') { prog.slotOn = false; renderDial(); renderProgramme(); }
   });
   let acc = 0;
   dial.addEventListener('wheel', (e) => {
     e.preventDefault();
     acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(acc) >= 50) { pickSlot(prog.cursor + Math.sign(acc)); acc = 0; }
+    if (Math.abs(acc) >= 40) { pickSlot(prog.cursor + Math.sign(acc)); acc = 0; }
   }, { passive: false });
   let dragX = null;
-  dial.addEventListener('pointerdown', (e) => { dragX = e.clientX; dial.setPointerCapture(e.pointerId); });
+  dial.addEventListener('pointerdown', (e) => { dragX = e.clientX; dial.setPointerCapture(e.pointerId); dial.classList.add('dragging'); });
   dial.addEventListener('pointermove', (e) => {
     if (dragX == null) return;
     const d = e.clientX - dragX;
-    if (Math.abs(d) >= 36) { pickSlot(prog.cursor - Math.sign(d)); dragX = e.clientX; }
+    if (Math.abs(d) >= 30) { pickSlot(prog.cursor - Math.sign(d)); dragX = e.clientX; }
   });
-  dial.addEventListener('pointerup', () => { dragX = null; });
-  dial.addEventListener('pointercancel', () => { dragX = null; });
-  $('#dial-all').addEventListener('click', () => { prog.slotOn = false; prog.limit = 60; renderDial(); renderProgramme(); });
-  window.addEventListener('resize', () => { if (state.data) renderDial(); });
+  const end = () => { dragX = null; dial.classList.remove('dragging'); };
+  dial.addEventListener('pointerup', end);
+  dial.addEventListener('pointercancel', end);
+  let raf = 0;
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncFromScroll(); }); }, { passive: true });
+  window.addEventListener('resize', () => { if (state.data) { buildRotor(); updateDial(); } });
 }
 
 // ---------- wiring ----------

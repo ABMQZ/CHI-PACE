@@ -175,31 +175,93 @@ dialog#display h2 { margin-top: 0; color: var(--accent); }
 .hero-meta { font-family: var(--thin); font-weight: 300; }
 .band h2 { font-size: clamp(2rem, 5vw, 3rem); }
 html.contrast .hero h1, html.contrast .band h2 { font-weight: 400; }
-/* ---------- bridge dial ---------- */
-.dial-wrap { background: linear-gradient(180deg, var(--hero-tone), #2a3654); color: #fff; border-radius: var(--radius); padding: 1rem 1rem .5rem; margin: 1rem 0; }
-.dial-head { display: flex; justify-content: space-between; align-items: center; }
-.dial-title { margin: 0; font-family: var(--thin); font-weight: 300; font-size: 1.3rem; }
-.dial-all { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6); border-radius: 22px; }
-.dial-all[aria-pressed=true] { background: var(--gold); color: #232323; border-color: var(--gold); }
-.dial { position: relative; height: 300px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; border-radius: 10px; }
-.dial:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.tick { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; transform-origin: 50% 0; transition: left .25s ease, top .25s ease, transform .25s ease, opacity .25s; }
-.tick .bar { width: 2px; height: 26px; background: rgba(255,255,255,.75); border-radius: 1px; }
-.tick.day .bar { height: 40px; width: 3px; background: var(--gold); }
-.tick .lbl { font-family: var(--thin); font-weight: 300; font-size: .8rem; white-space: nowrap; letter-spacing: .5px; }
-.tick.day .lbl { font-weight: 600; color: var(--gold); text-transform: uppercase; font-size: .72rem; }
-.tick.now .bar { background: #fff; height: 34px; width: 3px; }
-.dial-pill { position: absolute; left: 50%; top: 112px; transform: translateX(-50%); border: 2.5px solid #fff; border-radius: 999px; padding: .35rem 1.6rem; font-family: var(--thin); font-weight: 200; font-size: clamp(1.4rem, 5vw, 2.2rem); white-space: nowrap; }
-.dial-pill.off { opacity: .85; }
-.sticker { position: absolute; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: .8rem; box-shadow: 0 4px 12px rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.85); transition: top .25s, left .25s; }
-.dial-help { margin: .25rem 0 0; font-size: .85rem; color: #e3e8f0; }
-.dial-list { display: none; list-style: none; padding: 0; margin: .5rem 0 0; flex-wrap: wrap; gap: .35rem; max-height: 10rem; overflow-y: auto; }
-.dial-list button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); min-height: 40px; font-size: .9rem; }
-.dial-list button[aria-pressed=true] { background: var(--gold); color: #232323; border-color: var(--gold); }
-@media (prefers-reduced-motion: reduce) {
-  .dial, .dial-help { display: none; }
-  .dial-list { display: flex; }
+/* ---------- dark theme ---------- */
+:root {
+  --hero-tone: #1d1c3c;
+  --bg: #141a2e; --surface: #1c2440; --text: #eef1f7; --muted: #aab3c5; --line: #313d5c;
+  --accent: #f4b32b; --accent-text: #1d1c3c; --link: #9cc3ff; --gold: #f4b32b; --focus: #f4b32b; --bad: #ff8a80;
 }
-html.calm .dial, html.calm .dial-help { display: none; }
+body { background: var(--bg); color: var(--text); }
+.site { background: var(--hero-tone); border-bottom-color: rgba(255,255,255,.08); }
+.logo .word, .logo .word b { color: #fff; }
+.site-nav a { color: #fff; }
+.site-nav a:hover { background: rgba(255,255,255,.08); color: var(--gold); }
+.aa-btn, .menu-btn { color: #fff; border-color: rgba(255,255,255,.6); }
+.hero::after { background: linear-gradient(180deg, rgba(29,28,60,.55) 0%, rgba(29,28,60,0) 25%, rgba(20,26,46,.2) 60%, var(--hero-tone) 100%); }
+.btn.line { border-color: rgba(255,255,255,.85); }
+.prog-section { background: linear-gradient(180deg, var(--hero-tone) 0, var(--bg) 420px); padding-bottom: 3rem; }
+.prog-section h2 { color: #fff; margin: 1.5rem 0 0; }
+.card { background: var(--surface); border-color: var(--line); }
+.card.planned { border-color: var(--gold); }
+.chip, .tchip { background: rgba(255,255,255,.06); border-color: var(--line); color: var(--text); }
+.chip.cost { color: var(--gold); border-color: var(--gold); }
+.psearch { background: var(--surface); border-color: var(--line); color: var(--muted); }
+.psearch input { color: var(--text); }
+.psearch input::placeholder { color: var(--muted); }
+.psearch .go { background: rgba(255,255,255,.05); color: var(--text); border-left-color: var(--line); }
+select { background: var(--surface); color: var(--text); border-color: var(--line); }
+.pbar { background: var(--surface); }
+.seg button { color: var(--text); }
+.seg button[aria-pressed=true] { background: var(--gold); color: var(--accent-text); }
+.sortrow .seg button[aria-pressed=true] { background: rgba(255,255,255,.12); color: #fff; }
+.filters-btn { color: var(--link); }
+.filters-btn[aria-expanded=true] { background: var(--surface); }
+.filters-panel .types { border-color: var(--line); }
+.switch .track { background: var(--bg); border-color: var(--line); }
+.switch input:checked + .track { background: var(--gold); border-color: var(--gold); }
+.switch input:checked + .track::after { background: var(--hero-tone); }
+.icon-btn { background: transparent; color: var(--gold); border-color: var(--gold); }
+.icon-btn.on { color: var(--accent-text); }
+button.ghost { color: var(--gold); border-color: var(--gold); }
+button { background: var(--gold); border-color: var(--gold); color: var(--accent-text); }
+.linkish { background: none; color: var(--link); }
+.abs { border-top-color: var(--line); }
+dialog#display { background: var(--surface); color: var(--text); border-color: var(--line); }
+dialog#display h2 { color: #fff; }
+fieldset { border-color: var(--line); }
+footer { color: var(--muted); }
+footer a, a { color: var(--link); }
+.plist .slot-h { list-style: none; grid-column: 1 / -1; scroll-margin-top: 270px; padding-top: .5rem; }
+.plist .slot-h h3 { margin: .8rem 0 .1rem; font-family: var(--thin); font-weight: 300; font-size: 1.3rem; color: var(--muted); }
+.plist .slot-h strong { color: #fff; font-weight: 400; margin-left: .3rem; }
+.plist { gap: .6rem; }
+
+/* ---------- bridge dial ---------- */
+.dial-bar { position: sticky; top: 64px; z-index: 10; background: var(--hero-tone); padding: 0 0 .4rem; box-shadow: 0 14px 18px -6px rgba(10,12,28,.85); }
+.dial { --R: 900px; position: relative; height: 182px; max-width: 1120px; margin: 0 auto; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%); }
+.dial.dragging { cursor: grabbing; }
+.dial:focus-visible { outline: none; }
+.dial:focus-visible .dial-pill { outline: 3px solid var(--gold); outline-offset: 4px; }
+.dial-rotor { position: absolute; left: 50%; top: calc(84px + var(--R)); width: 0; height: 0; transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.dial-arch { position: absolute; left: 50%; top: 84px; width: calc(2 * var(--R)); height: calc(2 * var(--R)); transform: translateX(-50%); border-radius: 50%;
+  border: 2px solid rgba(244,179,43,.55); box-shadow: 0 0 18px rgba(244,179,43,.25), inset 0 0 18px rgba(244,179,43,.12); pointer-events: none; }
+.tick { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tick .bar { position: absolute; left: -1px; top: -18px; width: 2px; height: 18px; border-radius: 2px; background: rgba(255,255,255,.55); }
+.tick.minor .bar { height: 8px; top: -8px; width: 1px; background: rgba(255,255,255,.25); }
+.tick.day .bar { height: 30px; top: -30px; width: 3px; left: -1.5px; background: var(--gold); }
+.tick.now .bar { background: #fff; height: 26px; top: -26px; width: 3px; }
+.tick.day.now .bar { background: #fff; height: 34px; top: -34px; }
+.tick .lbl, .tick .lbl2 { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; font-family: var(--thin); font-weight: 300; font-size: .78rem; color: rgba(255,255,255,.7); letter-spacing: .4px; }
+.tick .lbl { top: -40px; }
+.tick.day .lbl { top: -66px; color: var(--gold); font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: 1.2px; }
+.tick.day .lbl2 { top: -50px; }
+.tick.now .lbl, .tick.now .lbl2 { color: #fff; font-weight: 500; }
+.dial-pill { position: absolute; left: 50%; top: 112px; transform: translateX(-50%); display: flex; align-items: baseline; gap: .6rem; padding: .3rem 1.4rem; border: 1.5px solid rgba(255,255,255,.9); border-radius: 999px; background: rgba(29,28,60,.6); backdrop-filter: blur(6px); white-space: nowrap; }
+.dial-pill span { font-family: var(--thin); font-weight: 300; font-size: .95rem; color: var(--muted); }
+.dial-pill strong { font-family: var(--thin); font-weight: 200; font-size: 2rem; color: #fff; letter-spacing: .5px; }
+.dial-bar.inactive .dial { opacity: .35; pointer-events: none; }
+.dial-list { display: none; gap: .4rem; overflow-x: auto; padding: .4rem 1rem; max-width: 1120px; margin: 0 auto; }
+.dial-list button { flex: none; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); min-height: 40px; font-size: .9rem; }
+.dial-list button[aria-pressed=true] { background: var(--gold); color: var(--accent-text); border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .dial { display: none; } .dial-list { display: flex; } }
+html.calm .dial { display: none; }
 html.calm .dial-list { display: flex; }
-@media (max-width: 640px) { .dial { height: 250px; } .dial-pill { top: 120px; font-size: 1.3rem; padding: .3rem 1rem; } }
+@media (max-width: 640px) {
+  .dial { height: 172px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%); }
+  .dial-pill { top: 108px; padding: .2rem 1rem; }
+  .dial-pill strong { font-size: 1.6rem; }
+  .plist .slot-h { scroll-margin-top: 260px; }
+  .site-nav { background: var(--hero-tone); }
+}
+html.contrast .dial-bar, html.contrast .site { background: #000; }
