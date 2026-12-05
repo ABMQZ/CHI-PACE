@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHI Kindred: the talk you didn't know you needed</title>
+  <meta name="description" content="Find the CHI talk you didn't know you needed and the people who share your niche, before, during and after the conference. Runs entirely on your device.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kindred.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>CHI <span>2027</span> · Kindred</h1>
+        <p class="tag">The talk you didn't know you needed, and the people who share your niche.</p>
+      </div>
+    </div>
+    <div class="source">
+      <label for="feed">Programme</label>
+      <select id="feed"></select>
+    </div>
+  </header>
+
+  <nav class="views" aria-label="Views">
+    <button type="button" data-view="interests" aria-current="page">1. My interests <span id="pick-count" class="count">0</span></button>
+    <button type="button" data-view="discover">2. Discover</button>
+    <button type="button" data-view="saved">Saved <span id="saved-count" class="count">0</span></button>
+    <button type="button" data-view="settings">Display</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <p id="status" class="status" role="status">Loading programme…</p>
+
+    <section id="view-interests" aria-labelledby="int-h">
+      <h2 id="int-h">What do you care about?</h2>
+      <p class="muted">Describe your interests in your own words, and mark a few items that excite you. Two or three is enough. Everything stays on this device.</p>
+      <label class="search">In your own words
+        <textarea id="free" rows="2" placeholder="e.g. tactile maps for blind travellers, older adults and smart homes"></textarea>
+      </label>
+      <label class="search">Search the programme
+        <input id="q" type="search" autocomplete="off" placeholder="Search titles, keywords, authors">
+      </label>
+      <div id="picked" class="chips picked" aria-label="Items you marked"></div>
+      <p id="result-count" class="muted" aria-live="polite"></p>
+      <ol id="search-list" class="list"></ol>
+      <div class="actions sticky"><button type="button" id="go">Show me my CHI →</button></div>
+    </section>
+
+    <section id="view-discover" hidden aria-labelledby="disc-h">
+      <h2 id="disc-h" class="sr-only">Discover</h2>
+      <p id="disc-empty" class="muted">Tell us a little about your interests first, then come back here.</p>
+      <div id="disc" hidden>
+        <p class="lens">Your interests, as we read them: <span id="terms"></span></p>
+
+        <h3 class="sec">✦ The talk you didn't know you needed</h3>
+        <p class="muted">Related to your interests through something unexpected, from a part of CHI you might not visit.</p>
+        <ol id="serendipity" class="list"></ol>
+
+        <h3 class="sec">● Your niche</h3>
+        <p class="muted">The closest matches to what you told us.</p>
+        <ol id="niche" class="list"></ol>
+
+        <h3 class="sec">◆ Your kindred people</h3>
+        <p class="muted">Authors whose work sits closest to yours. Their talks are natural places to say hello.</p>
+        <ol id="people" class="list people"></ol>
+
+        <h3 class="sec">↗ Your niche over the years</h3>
+        <p class="muted">How often your topics appeared at CHI 2023 to 2026. Useful before you arrive, and for what to read after.</p>
+        <button type="button" id="trend-btn" class="ghost">Load CHI 2023–2026 history</button>
+        <div id="trend" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="view-saved" hidden aria-labelledby="saved-h">
+      <h2 id="saved-h">Saved</h2>
+      <p class="muted">Your shortlist, kept on this device. Export it to your calendar or keep it as a reading list after CHI.</p>
+      <ol id="saved-list" class="list"></ol>
+      <div class="actions">
+        <button type="button" id="export">Export to calendar (.ics)</button>
+        <button type="button" id="export-md" class="ghost">Download reading list</button>
+      </div>
+    </section>
+
+    <section id="view-settings" hidden aria-labelledby="set-h">
+      <h2 id="set-h">Display</h2>
+      <fieldset>
+        <legend>Make it easier to use</legend>
+        <label class="check"><input type="checkbox" id="pref-large"> Larger text</label>
+        <label class="check"><input type="checkbox" id="pref-contrast"> High contrast</label>
+        <label class="check"><input type="checkbox" id="pref-readable"> Easier reading (wider spacing, no italics)</label>
+        <label class="check"><input type="checkbox" id="pref-calm"> Calm mode (no animation, fewer colours)</label>
+        <label class="check"><input type="checkbox" id="pref-abstracts"> Show abstracts open by default</label>
+      </fieldset>
+    </section>
+  </main>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+
+  <footer>
+    <p>CHI Kindred is an entry to the CHI 2027 Digital Experience Competition, not the official conference app. Programme data © ACM CHI, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, via the <a href="https://chidigitalexperience.org/programme-data/">CHI Digital Experience feed</a>. Recommendations are computed in your browser. No account, no tracking, nothing uploaded.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
