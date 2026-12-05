@@ -272,3 +272,31 @@ html.contrast .dial-bar, html.contrast .site { background: #000; }
 .logo .word { font-family: var(--thin); font-weight: 300; letter-spacing: 1px; }
 .logo .word b { font-weight: 300; }
 .logo .bridge { top: 6px; } .logo { padding-bottom: 8px; }
+
+/* Logo D2: bridge + city mark, rule, thin wordmark */
+.logo { position: static; display: inline-flex; align-items: center; gap: 14px; padding: 10px 8px 10px 4px; text-decoration: none; }
+.logo .mark { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.logo .bridge { position: static; width: 64px; height: 16px; }
+.logo .city { font-family: var(--thin); font-size: 9px; letter-spacing: 3.5px; color: var(--muted); line-height: 1; }
+.logo .rule { width: 1px; height: 34px; background: var(--line); }
+.logo .word { font-family: var(--thin); font-weight: 200; font-size: 26px; letter-spacing: 4px; line-height: 1; color: #fff; }
+@media (max-width: 600px) {
+  .logo { gap: 10px; }
+  .logo .bridge { width: 54px; height: 14px; }
+  .logo .city { font-size: 8px; letter-spacing: 2.6px; }
+  .logo .rule { height: 30px; }
+  .logo .word { font-size: 22px; letter-spacing: 3px; }
+}
+@media (max-width: 640px) {
+  .aa-btn { order: 1; margin-left: auto; }
+  .menu-btn { order: 2; margin-left: 8px; }
+  .site-nav { order: 3; }
+}
+@media (max-width: 640px) {
+  .logo { gap: 8px; padding-right: 0; }
+  .logo .bridge { width: 46px; height: 12px; }
+  .logo .city { font-size: 7px; letter-spacing: 1.9px; }
+  .logo .rule { height: 26px; }
+  .logo .word { font-size: 19px; letter-spacing: 2px; }
+  .menu-btn { margin-left: 6px; padding-left: .6rem; padding-right: .6rem; }
+}
