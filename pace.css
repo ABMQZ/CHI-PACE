@@ -163,3 +163,43 @@ dialog#display h2 { margin-top: 0; color: var(--accent); }
 .welcome p { margin: 0 0 1rem; font-size: 1.05rem; }
 .welcome .sign { max-width: none; padding: 0; color: var(--text); font-weight: 700; font-size: 1rem; }
 .welcome .sign span { font-weight: 400; color: var(--muted); }
+/* ---------- hero colour fade + iOS 7 style display type ---------- */
+:root { --hero-tone: #1c2438; --thin: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.hero { background: var(--hero-tone); }
+.hero::after { background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.15) 55%, var(--hero-tone) 100%); }
+#about { background: linear-gradient(180deg, var(--hero-tone) 0, var(--bg) 170px); padding-top: 190px; }
+#about h2 { color: var(--accent); }
+#about .two { position: relative; }
+.hero h1, .band h2, .disc-head h2, #about-h { font-family: var(--thin); font-weight: 200; letter-spacing: -.5px; }
+.hero h1 { font-size: clamp(3.4rem, 12vw, 7.5rem); font-weight: 100; }
+.hero-meta { font-family: var(--thin); font-weight: 300; }
+.band h2 { font-size: clamp(2rem, 5vw, 3rem); }
+html.contrast .hero h1, html.contrast .band h2 { font-weight: 400; }
+/* ---------- bridge dial ---------- */
+.dial-wrap { background: linear-gradient(180deg, var(--hero-tone), #2a3654); color: #fff; border-radius: var(--radius); padding: 1rem 1rem .5rem; margin: 1rem 0; }
+.dial-head { display: flex; justify-content: space-between; align-items: center; }
+.dial-title { margin: 0; font-family: var(--thin); font-weight: 300; font-size: 1.3rem; }
+.dial-all { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.6); border-radius: 22px; }
+.dial-all[aria-pressed=true] { background: var(--gold); color: #232323; border-color: var(--gold); }
+.dial { position: relative; height: 300px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; border-radius: 10px; }
+.dial:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tick { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; transform-origin: 50% 0; transition: left .25s ease, top .25s ease, transform .25s ease, opacity .25s; }
+.tick .bar { width: 2px; height: 26px; background: rgba(255,255,255,.75); border-radius: 1px; }
+.tick.day .bar { height: 40px; width: 3px; background: var(--gold); }
+.tick .lbl { font-family: var(--thin); font-weight: 300; font-size: .8rem; white-space: nowrap; letter-spacing: .5px; }
+.tick.day .lbl { font-weight: 600; color: var(--gold); text-transform: uppercase; font-size: .72rem; }
+.tick.now .bar { background: #fff; height: 34px; width: 3px; }
+.dial-pill { position: absolute; left: 50%; top: 112px; transform: translateX(-50%); border: 2.5px solid #fff; border-radius: 999px; padding: .35rem 1.6rem; font-family: var(--thin); font-weight: 200; font-size: clamp(1.4rem, 5vw, 2.2rem); white-space: nowrap; }
+.dial-pill.off { opacity: .85; }
+.sticker { position: absolute; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: .8rem; box-shadow: 0 4px 12px rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.85); transition: top .25s, left .25s; }
+.dial-help { margin: .25rem 0 0; font-size: .85rem; color: #e3e8f0; }
+.dial-list { display: none; list-style: none; padding: 0; margin: .5rem 0 0; flex-wrap: wrap; gap: .35rem; max-height: 10rem; overflow-y: auto; }
+.dial-list button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); min-height: 40px; font-size: .9rem; }
+.dial-list button[aria-pressed=true] { background: var(--gold); color: #232323; border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  .dial, .dial-help { display: none; }
+  .dial-list { display: flex; }
+}
+html.calm .dial, html.calm .dial-help { display: none; }
+html.calm .dial-list { display: flex; }
+@media (max-width: 640px) { .dial { height: 250px; } .dial-pill { top: 120px; font-size: 1.3rem; padding: .3rem 1rem; } }

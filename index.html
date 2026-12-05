@@ -80,8 +80,22 @@
         <input id="pq" type="search" autocomplete="off" placeholder="Search sessions, papers, people, rooms">
         <button type="submit" class="go" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
       </form>
+      <div class="dial-wrap">
+        <div class="dial-head">
+          <p class="dial-title" id="dial-label">When</p>
+          <button type="button" id="dial-all" class="dial-all" aria-pressed="true">Whole week</button>
+        </div>
+        <div id="dial" class="dial" role="listbox" tabindex="0" aria-labelledby="dial-label" aria-describedby="dial-help">
+          <div class="dial-ticks" id="dial-ticks" aria-hidden="true"></div>
+          <div class="dial-pill" id="dial-pill" aria-hidden="true">All week</div>
+          <div class="dial-stickers" id="dial-stickers" aria-hidden="true"></div>
+          <div id="dial-options" class="sr-only"></div>
+        </div>
+        <p id="dial-help" class="dial-help">Drag, scroll or use the arrow keys to move along the week. Home and End jump to the first and last slot.</p>
+        <ol id="dial-list" class="dial-list" aria-label="Time slots"></ol>
+      </div>
       <div class="tabrow">
-        <div class="ptabs" id="pdays" role="group" aria-label="Day"></div>
+        <div class="ptabs" id="pdays" role="group" aria-label="Day" hidden></div>
         <button type="button" id="filters-btn" class="filters-btn" aria-expanded="false" aria-controls="filters">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>Filters <span id="filter-n" class="count" hidden>0</span></button>
       </div>
