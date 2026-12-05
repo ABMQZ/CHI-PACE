@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="pace.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#programme">Skip to content</a>
   <header class="site">
     <a class="logo" href="#top" aria-label="CHI 2027 PACE, home">
       <svg class="bridge" viewBox="0 0 200 60" aria-hidden="true">
@@ -24,11 +24,11 @@
       </svg>
       <span class="word">CHI <b>2027</b></span>
     </a>
+    <button type="button" class="aa-btn" aria-haspopup="dialog" aria-controls="display" aria-label="Display settings">Aa</button>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Site">
       <a href="#about">About</a>
       <a href="#programme">Programme</a>
-      <a href="#discover">For you</a>
     </nav>
   </header>
 
@@ -37,10 +37,10 @@
     <div class="hero-inner">
       <h1 id="hero-h">CHI 2027<span>Bridges</span></h1>
       <p class="hero-meta">Pittsburgh, Pennsylvania · 10–14 May 2027</p>
-      <p class="hero-tag">Find the talk you didn't know you needed, and the people who share your niche.</p>
+      <p class="hero-tag">The CHI 2027 programme, in your pocket.</p>
       <div class="hero-cta">
         <a class="btn gold" href="#programme">Browse the programme</a>
-        <a class="btn line" href="#discover">Find talks for you</a>
+        <a class="btn line" href="#about">About the conference</a>
       </div>
     </div>
     <p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_at_night.jpg">Dllu</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
@@ -97,98 +97,31 @@
           <button type="button" data-sort="shuffle" aria-pressed="false">Shuffle</button>
         </div>
       </div>
-      <p id="pcount" class="muted" aria-live="polite"></p>
+      <p id="status" class="status" role="status">Loading programme…</p>
+      <div class="prow"><p id="pcount" class="muted" aria-live="polite"></p>
+        <span class="saved-tools"><label class="check"><input type="checkbox" id="only-saved"> Only my saved (<span id="saved-count">0</span>)</label>
+        <button type="button" id="export" class="ghost">Add saved to calendar</button></span></div>
       <ol id="plist" class="plist"></ol>
       <button type="button" id="pmore" class="ghost" hidden>Show more</button>
     </div>
   </section>
 
-  <section id="discover" class="band" aria-labelledby="disc-section-h">
-  <div class="wrap">
-  <div class="disc-head">
-    <h2 id="disc-section-h">For you</h2>
-    <p class="muted">Tell PACE what you care about. It finds the talk you didn't know you needed, and the people who share your niche.</p>
-  </div>
-
-  <nav class="views" aria-label="Discover views">
-    <button type="button" data-view="interests" aria-current="page">1. My interests <span id="pick-count" class="count">0</span></button>
-    <button type="button" data-view="discover">2. Discover</button>
-    <button type="button" data-view="saved">Saved <span id="saved-count" class="count">0</span></button>
-    <button type="button" data-view="settings">Display</button>
-  </nav>
-
-  <main id="main" tabindex="-1" class="disc-main">
-    <p id="status" class="status" role="status">Loading programme…</p>
-
-    <section id="view-interests" aria-labelledby="int-h">
-      <h2 id="int-h">What do you care about?</h2>
-      <p class="muted">Describe your interests in your own words, and mark a few items that excite you. Two or three is enough. Everything stays on this device.</p>
-      <label class="search">In your own words
-        <textarea id="free" rows="2" placeholder="e.g. tactile maps for blind travellers, older adults and smart homes"></textarea>
-      </label>
-      <label class="search">Search the programme
-        <input id="q" type="search" autocomplete="off" placeholder="Search titles, keywords, authors">
-      </label>
-      <div id="picked" class="chips picked" aria-label="Items you marked"></div>
-      <p id="result-count" class="muted" aria-live="polite"></p>
-      <ol id="search-list" class="list"></ol>
-      <div class="actions sticky"><button type="button" id="go">Show me my CHI →</button></div>
-    </section>
-
-    <section id="view-discover" hidden aria-labelledby="disc-h">
-      <h2 id="disc-h" class="sr-only">Discover</h2>
-      <p id="disc-empty" class="muted">Tell us a little about your interests first, then come back here.</p>
-      <div id="disc" hidden>
-        <p class="lens">Your interests, as we read them: <span id="terms"></span></p>
-
-        <h3 class="sec">✦ The talk you didn't know you needed</h3>
-        <p class="muted">Related to your interests through something unexpected, from a part of CHI you might not visit.</p>
-        <ol id="serendipity" class="list"></ol>
-
-        <h3 class="sec">● Your niche</h3>
-        <p class="muted">The closest matches to what you told us.</p>
-        <ol id="niche" class="list"></ol>
-
-        <h3 class="sec">◆ Your people</h3>
-        <p class="muted">Authors whose work sits closest to yours. Their talks are natural places to say hello.</p>
-        <ol id="people" class="list people"></ol>
-
-        <h3 class="sec">↗ Your niche over the years</h3>
-        <p class="muted">How often your topics appeared at CHI 2023 to 2026. Useful before you arrive, and for what to read after.</p>
-        <button type="button" id="trend-btn" class="ghost">Load CHI 2023–2026 history</button>
-        <div id="trend" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section id="view-saved" hidden aria-labelledby="saved-h">
-      <h2 id="saved-h">Saved</h2>
-      <p class="muted">Your shortlist, kept on this device. Export it to your calendar or keep it as a reading list after CHI.</p>
-      <ol id="saved-list" class="list"></ol>
-      <div class="actions">
-        <button type="button" id="export">Export to calendar (.ics)</button>
-        <button type="button" id="export-md" class="ghost">Download reading list</button>
-      </div>
-    </section>
-
-    <section id="view-settings" hidden aria-labelledby="set-h">
-      <h2 id="set-h">Display</h2>
-      <fieldset>
-        <legend>Make it easier to use</legend>
-        <label class="check"><input type="checkbox" id="pref-large"> Larger text</label>
-        <label class="check"><input type="checkbox" id="pref-contrast"> High contrast</label>
-        <label class="check"><input type="checkbox" id="pref-readable"> Easier reading (wider spacing, no italics)</label>
-        <label class="check"><input type="checkbox" id="pref-calm"> Calm mode (no animation, fewer colours)</label>
-        <label class="check"><input type="checkbox" id="pref-abstracts"> Show abstracts open by default</label>
-      </fieldset>
-    </section>
-  </main>
-  </div>
-  </section>
+  <dialog id="display" aria-labelledby="set-h">
+    <h2 id="set-h">Display</h2>
+    <fieldset>
+      <legend>Make it easier to use</legend>
+      <label class="check"><input type="checkbox" id="pref-large"> Larger text</label>
+      <label class="check"><input type="checkbox" id="pref-contrast"> High contrast</label>
+      <label class="check"><input type="checkbox" id="pref-readable"> Easier reading (wider spacing, no italics)</label>
+      <label class="check"><input type="checkbox" id="pref-calm"> Calm mode (no animation, fewer colours)</label>
+    </fieldset>
+    <form method="dialog"><button>Done</button></form>
+  </dialog>
 
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
   <footer>
-    <p>CHI PACE is an entry to the CHI 2027 Digital Experience Competition, not the official conference app. Programme data © ACM CHI, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, via the <a href="https://chidigitalexperience.org/programme-data/">CHI Digital Experience feed</a>. Recommendations are computed in your browser. No account, no tracking, nothing uploaded.</p>
+    <p>PACE is an entry to the CHI 2027 Digital Experience Competition, not the official conference app. Programme data © ACM CHI, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, via the <a href="https://chidigitalexperience.org/programme-data/">CHI Digital Experience feed</a>. Your saved talks stay in this browser. No account, no tracking, nothing uploaded.</p>
   </footer>
 
   <script type="module" src="app.js"></script>

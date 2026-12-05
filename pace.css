@@ -111,3 +111,13 @@ html.contrast .site-nav a, html.contrast .logo .word { color: #fff; }
 .pcard details li { display: flex; justify-content: space-between; gap: .75rem; align-items: center; border-top: 1px solid var(--line); padding: .4rem 0; }
 .mini-btn { min-height: 36px; padding: 0 .7rem; flex: none; font-size: .9rem; }
 @media (max-width: 640px) { .pbar { gap: .5rem; } .seg button { padding: 0 .7rem; } }
+.aa-btn { margin-left: auto; background: transparent; color: var(--accent); border: 2px solid var(--accent); font-weight: 800; min-width: 44px; }
+.site { gap: .5rem 1rem; }
+.prow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .5rem; }
+.prow .muted { margin: 0; }
+.saved-tools { display: inline-flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+dialog#display { border: 2px solid var(--line); border-radius: var(--radius); padding: 1.2rem; max-width: 26rem; width: calc(100% - 2rem); background: var(--surface); color: var(--text); }
+dialog#display::backdrop { background: rgba(20, 30, 50, .5); }
+dialog#display h2 { margin-top: 0; color: var(--accent); }
+@media (min-width: 641px) { .aa-btn { order: 3; margin-left: 0; } }
+.check input { flex: none; }
