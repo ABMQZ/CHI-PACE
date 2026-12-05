@@ -73,6 +73,7 @@ async function load(key) {
   state.saved = new Set(store.get('saved:' + key, []).filter((id) => ids.has(id)));
   state.result = null;
   $('#status').textContent = `${state.data.conference.name}: ${state.data.items.length} papers, posters and other items.`;
+  renderOverview();
   render();
 }
 
@@ -225,13 +226,35 @@ function setView(v) {
   }
   for (const s of ['interests', 'discover', 'saved', 'settings']) $('#view-' + s).hidden = s !== v;
   render();
-  $('#main').focus();
+  $('#main').focus({ preventScroll: true });
+  $('#discover').scrollIntoView({ block: 'start' });
 }
 
 function download(name, type, text) {
   const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   document.body.append(a); a.click(); a.remove();
 }
+
+// ---------- overview for first-timers ----------
+function renderOverview() {
+  const items = state.data.items;
+  const counts = new Map();
+  for (const it of items) { const k = it.type || it.track || 'Other'; counts.set(k, (counts.get(k) || 0) + 1); }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $('#formats').replaceChildren(...top.map(([k, n]) => el('li', {}, el('b', {}, String(n)), ' ', k)));
+  const sessions = new Set(items.map((it) => it.sessionId).filter((x) => x != null)).size;
+  const label = FEEDS[state.feed].label;
+  $('#fact-programme').textContent = `${items.length.toLocaleString('en')} items in ${sessions.toLocaleString('en')} sessions (${label})`;
+}
+
+// ---------- site menu ----------
+const menuBtn = $('.menu-btn');
+menuBtn.addEventListener('click', () => {
+  const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+  menuBtn.setAttribute('aria-expanded', String(open));
+  $('#site-nav').classList.toggle('open', open);
+});
+for (const a of document.querySelectorAll('#site-nav a')) a.addEventListener('click', () => { menuBtn.setAttribute('aria-expanded', 'false'); $('#site-nav').classList.remove('open'); });
 
 // ---------- wiring ----------
 for (const [k, f] of Object.entries(FEEDS)) $('#feed').append(el('option', { value: k }, f.label));

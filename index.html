@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CHI Kindred: the talk you didn't know you needed</title>
+  <title>CHI 2027 Kindred: the talk you didn't know you needed</title>
   <meta name="description" content="Find the CHI talk you didn't know you needed and the people who share your niche, before, during and after the conference. Runs entirely on your device.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-512.png">
@@ -12,28 +12,91 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <div class="brand">
-      <img src="icon.svg" alt="" width="40" height="40">
-      <div>
-        <h1>CHI <span>2027</span> · Kindred</h1>
-        <p class="tag">The talk you didn't know you needed, and the people who share your niche.</p>
+  <header class="site">
+    <a class="logo" href="#top" aria-label="CHI 2027 Kindred, home">
+      <svg class="bridge" viewBox="0 0 220 64" aria-hidden="true">
+        <path d="M4 52 Q110 -6 216 52" fill="none" stroke="#f4b32b" stroke-width="5"/>
+        <path d="M4 52 H216" stroke="#f4b32b" stroke-width="4"/>
+        <g stroke="#f4b32b" stroke-width="2.5">
+          <line x1="30" y1="40" x2="30" y2="52"/><line x1="55" y1="30" x2="55" y2="52"/><line x1="80" y1="24" x2="80" y2="52"/><line x1="110" y1="22" x2="110" y2="52"/><line x1="140" y1="24" x2="140" y2="52"/><line x1="165" y1="30" x2="165" y2="52"/><line x1="190" y1="40" x2="190" y2="52"/>
+        </g>
+      </svg>
+      <span class="word">CHI <b>2027</b></span>
+      <span class="sub">Kindred</span>
+    </a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Site">
+      <a href="#about">About</a>
+      <a href="#first-time">First time?</a>
+      <a href="#discover">Discover</a>
+      <a href="#getting-around">Getting around</a>
+    </nav>
+  </header>
+
+  <section id="top" class="hero" aria-labelledby="hero-h">
+    <img class="hero-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Pittsburgh_skyline_panorama_at_night.jpg?width=2400" alt="" decoding="async" onerror="this.remove()">
+    <div class="hero-inner">
+      <h1 id="hero-h">CHI 2027<span>Bridges</span></h1>
+      <p class="hero-meta">Pittsburgh, Pennsylvania · 10–14 May 2027</p>
+      <p class="hero-tag">Find the talk you didn't know you needed, and the people who share your niche.</p>
+      <div class="hero-cta">
+        <a class="btn gold" href="#discover">Discover your CHI</a>
+        <a class="btn line" href="#about">About the conference</a>
       </div>
     </div>
+    <p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_at_night.jpg">Dllu</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
+  </section>
+
+  <section id="about" class="band" aria-labelledby="about-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="about-h">Welcome to CHI 2027</h2>
+        <p>The ACM CHI Conference on Human Factors in Computing Systems is the premier international conference on human-computer interaction. In 2027 it comes to Pittsburgh, a city known for its rivers and its many yellow bridges.</p>
+        <p>This year's theme is <strong>Bridges</strong>: connecting disciplines, research and practice, technical innovation and human values, and the communities that technology is built for.</p>
+        <p><a href="https://chi2027.acm.org/">Official CHI 2027 website</a></p>
+      </div>
+      <dl class="facts">
+        <div><dt>When</dt><dd>Monday 10 to Friday 14 May 2027</dd></div>
+        <div><dt>Where</dt><dd>David L. Lawrence Convention Center, downtown Pittsburgh</dd></div>
+        <div><dt>The venue</dt><dd>The first LEED-certified convention centre in North America</dd></div>
+        <div><dt>Programme</dt><dd id="fact-programme">Loading…</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="first-time" class="band alt" aria-labelledby="ft-h">
+    <div class="wrap">
+      <h2 id="ft-h">First time at CHI?</h2>
+      <p class="lead">CHI is big. Thousands of people, many sessions in parallel. That is normal, and you do not need to see everything.</p>
+      <ol class="steps">
+        <li><h3>Pick a few things you love</h3><p>Tell Kindred your interests in your own words. Two or three papers are enough.</p></li>
+        <li><h3>Leave room for surprise</h3><p>Every day, try one talk from a part of CHI you would never visit. Kindred suggests one and says why.</p></li>
+        <li><h3>Find your people</h3><p>The authors closest to your work are listed with when and where they present. Their talks are easy places to say hello.</p></li>
+        <li><h3>Rest is part of the plan</h3><p>Use breaks, quiet rooms and the calm display mode. Your saved talks go to your calendar and become a reading list afterwards.</p></li>
+      </ol>
+      <h3 class="formats-h">What you will find in the programme</h3>
+      <ul id="formats" class="formats" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section id="discover" class="band" aria-labelledby="disc-section-h">
+  <div class="wrap">
+  <div class="disc-head">
+    <h2 id="disc-section-h">Discover your CHI</h2>
     <div class="source">
       <label for="feed">Programme</label>
       <select id="feed"></select>
     </div>
-  </header>
+  </div>
 
-  <nav class="views" aria-label="Views">
+  <nav class="views" aria-label="Discover views">
     <button type="button" data-view="interests" aria-current="page">1. My interests <span id="pick-count" class="count">0</span></button>
     <button type="button" data-view="discover">2. Discover</button>
     <button type="button" data-view="saved">Saved <span id="saved-count" class="count">0</span></button>
     <button type="button" data-view="settings">Display</button>
   </nav>
 
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" class="disc-main">
     <p id="status" class="status" role="status">Loading programme…</p>
 
     <section id="view-interests" aria-labelledby="int-h">
@@ -98,6 +161,21 @@
       </fieldset>
     </section>
   </main>
+  </div>
+  </section>
+
+  <section id="getting-around" class="band alt" aria-labelledby="ga-h">
+    <div class="wrap">
+      <h2 id="ga-h">Getting around</h2>
+      <p class="lead">Step-free routes, quiet rooms and text directions for every room. <span class="tag-mock">Coming for the accepted stage</span></p>
+      <div class="cards3">
+        <div class="mini"><h3>Step-free routes</h3><p>Directions that use lifts and avoid stairs, with walking time between rooms.</p></div>
+        <div class="mini"><h3>Quiet rooms</h3><p>Where to recharge between sessions, shown alongside your saved talks.</p></div>
+        <div class="mini"><h3>Text-first directions</h3><p>Every route as plain numbered steps, for screen readers and for anyone who prefers words to maps.</p></div>
+      </div>
+      <p class="muted">The programme feed does not include room locations yet, so venue maps are not part of this prototype.</p>
+    </div>
+  </section>
 
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
