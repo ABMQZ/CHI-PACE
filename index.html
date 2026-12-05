@@ -3,33 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CHI 2027 Kindred: the talk you didn't know you needed</title>
+  <title>CHI 2027 PACE: the talk you didn't know you needed</title>
   <meta name="description" content="Find the CHI talk you didn't know you needed and the people who share your niche, before, during and after the conference. Runs entirely on your device.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="kindred.css">
+  <link rel="stylesheet" href="pace.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site">
-    <a class="logo" href="#top" aria-label="CHI 2027 Kindred, home">
-      <svg class="bridge" viewBox="0 0 220 64" aria-hidden="true">
-        <path d="M4 52 Q110 -6 216 52" fill="none" stroke="#f4b32b" stroke-width="5"/>
-        <path d="M4 52 H216" stroke="#f4b32b" stroke-width="4"/>
-        <g stroke="#f4b32b" stroke-width="2.5">
-          <line x1="30" y1="40" x2="30" y2="52"/><line x1="55" y1="30" x2="55" y2="52"/><line x1="80" y1="24" x2="80" y2="52"/><line x1="110" y1="22" x2="110" y2="52"/><line x1="140" y1="24" x2="140" y2="52"/><line x1="165" y1="30" x2="165" y2="52"/><line x1="190" y1="40" x2="190" y2="52"/>
+    <a class="logo" href="#top" aria-label="CHI 2027 PACE, home">
+      <svg class="bridge" viewBox="0 0 200 60" aria-hidden="true">
+        <path d="M8 50 C 50 2, 150 2, 192 50" fill="none" stroke="#f4b32b" stroke-width="7" stroke-linecap="round"/>
+        <g stroke="#f4b32b" stroke-width="4" stroke-linecap="round">
+          <line x1="40" y1="31" x2="40" y2="50"/><line x1="70" y1="19" x2="70" y2="50"/><line x1="100" y1="15" x2="100" y2="50"/><line x1="130" y1="19" x2="130" y2="50"/><line x1="160" y1="31" x2="160" y2="50"/>
         </g>
+        <path d="M2 50 H198" stroke="#f4b32b" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="100" cy="10" r="4" fill="#f16667"/>
       </svg>
       <span class="word">CHI <b>2027</b></span>
-      <span class="sub">Kindred</span>
     </a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Site">
       <a href="#about">About</a>
-      <a href="#first-time">First time?</a>
-      <a href="#discover">Discover</a>
-      <a href="#getting-around">Getting around</a>
+      <a href="#programme">Programme</a>
+      <a href="#discover">For you</a>
     </nav>
   </header>
 
@@ -40,8 +39,8 @@
       <p class="hero-meta">Pittsburgh, Pennsylvania · 10–14 May 2027</p>
       <p class="hero-tag">Find the talk you didn't know you needed, and the people who share your niche.</p>
       <div class="hero-cta">
-        <a class="btn gold" href="#discover">Discover your CHI</a>
-        <a class="btn line" href="#about">About the conference</a>
+        <a class="btn gold" href="#programme">Browse the programme</a>
+        <a class="btn line" href="#discover">Find talks for you</a>
       </div>
     </div>
     <p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_at_night.jpg">Dllu</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons</p>
@@ -64,29 +63,51 @@
     </div>
   </section>
 
-  <section id="first-time" class="band alt" aria-labelledby="ft-h">
+  <section id="programme" class="band alt" aria-labelledby="prog-h">
     <div class="wrap">
-      <h2 id="ft-h">First time at CHI?</h2>
-      <p class="lead">CHI is big. Thousands of people, many sessions in parallel. That is normal, and you do not need to see everything.</p>
-      <ol class="steps">
-        <li><h3>Pick a few things you love</h3><p>Tell Kindred your interests in your own words. Two or three papers are enough.</p></li>
-        <li><h3>Leave room for surprise</h3><p>Every day, try one talk from a part of CHI you would never visit. Kindred suggests one and says why.</p></li>
-        <li><h3>Find your people</h3><p>The authors closest to your work are listed with when and where they present. Their talks are easy places to say hello.</p></li>
-        <li><h3>Rest is part of the plan</h3><p>Use breaks, quiet rooms and the calm display mode. Your saved talks go to your calendar and become a reading list afterwards.</p></li>
-      </ol>
-      <h3 class="formats-h">What you will find in the programme</h3>
-      <ul id="formats" class="formats" aria-live="polite"></ul>
+      <div class="disc-head">
+        <h2 id="prog-h">Programme</h2>
+        <div class="source">
+          <label for="feed">Edition</label>
+          <select id="feed"></select>
+        </div>
+      </div>
+      <form class="psearch" role="search" onsubmit="return false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <label for="pq" class="sr-only">Search the programme</label>
+        <input id="pq" type="search" autocomplete="off" placeholder="Search sessions, papers, people, rooms">
+      </form>
+      <div class="ptabs" id="pdays" role="group" aria-label="Day"></div>
+      <div class="pbar">
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" id="mode-session" aria-pressed="true">Sessions</button>
+          <button type="button" id="mode-content" aria-pressed="false">Papers &amp; talks</button>
+        </div>
+        <label class="pfilter">Type
+          <select id="ptype"><option value="">All types</option></select>
+        </label>
+        <div class="seg" role="group" aria-label="Layout">
+          <button type="button" id="lay-list" aria-pressed="true">List</button>
+          <button type="button" id="lay-gallery" aria-pressed="false">Gallery</button>
+        </div>
+        <div class="seg" role="group" aria-label="Sort by">
+          <span class="seg-label">Sort</span>
+          <button type="button" data-sort="time" aria-pressed="true">Time</button>
+          <button type="button" data-sort="title" aria-pressed="false">Title</button>
+          <button type="button" data-sort="shuffle" aria-pressed="false">Shuffle</button>
+        </div>
+      </div>
+      <p id="pcount" class="muted" aria-live="polite"></p>
+      <ol id="plist" class="plist"></ol>
+      <button type="button" id="pmore" class="ghost" hidden>Show more</button>
     </div>
   </section>
 
   <section id="discover" class="band" aria-labelledby="disc-section-h">
   <div class="wrap">
   <div class="disc-head">
-    <h2 id="disc-section-h">Discover your CHI</h2>
-    <div class="source">
-      <label for="feed">Programme</label>
-      <select id="feed"></select>
-    </div>
+    <h2 id="disc-section-h">For you</h2>
+    <p class="muted">Tell PACE what you care about. It finds the talk you didn't know you needed, and the people who share your niche.</p>
   </div>
 
   <nav class="views" aria-label="Discover views">
@@ -128,7 +149,7 @@
         <p class="muted">The closest matches to what you told us.</p>
         <ol id="niche" class="list"></ol>
 
-        <h3 class="sec">◆ Your kindred people</h3>
+        <h3 class="sec">◆ Your people</h3>
         <p class="muted">Authors whose work sits closest to yours. Their talks are natural places to say hello.</p>
         <ol id="people" class="list people"></ol>
 
@@ -164,23 +185,10 @@
   </div>
   </section>
 
-  <section id="getting-around" class="band alt" aria-labelledby="ga-h">
-    <div class="wrap">
-      <h2 id="ga-h">Getting around</h2>
-      <p class="lead">Step-free routes, quiet rooms and text directions for every room. <span class="tag-mock">Coming for the accepted stage</span></p>
-      <div class="cards3">
-        <div class="mini"><h3>Step-free routes</h3><p>Directions that use lifts and avoid stairs, with walking time between rooms.</p></div>
-        <div class="mini"><h3>Quiet rooms</h3><p>Where to recharge between sessions, shown alongside your saved talks.</p></div>
-        <div class="mini"><h3>Text-first directions</h3><p>Every route as plain numbered steps, for screen readers and for anyone who prefers words to maps.</p></div>
-      </div>
-      <p class="muted">The programme feed does not include room locations yet, so venue maps are not part of this prototype.</p>
-    </div>
-  </section>
-
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
   <footer>
-    <p>CHI Kindred is an entry to the CHI 2027 Digital Experience Competition, not the official conference app. Programme data © ACM CHI, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, via the <a href="https://chidigitalexperience.org/programme-data/">CHI Digital Experience feed</a>. Recommendations are computed in your browser. No account, no tracking, nothing uploaded.</p>
+    <p>CHI PACE is an entry to the CHI 2027 Digital Experience Competition, not the official conference app. Programme data © ACM CHI, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, via the <a href="https://chidigitalexperience.org/programme-data/">CHI Digital Experience feed</a>. Recommendations are computed in your browser. No account, no tracking, nothing uploaded.</p>
   </footer>
 
   <script type="module" src="app.js"></script>

@@ -1,4 +1,4 @@
-// Data loading and normalisation for CHI Kindred. No DOM here so it can be tested in Node.
+// Data loading and normalisation for PACE. No DOM here so it can be tested in Node.
 
 export const FEEDS = {
   sandbox: { url: 'https://chidigitalexperience.org/data/sandbox/latest.json', label: 'CHI 2027 sandbox (synthetic)', year: 2027 },
@@ -71,16 +71,42 @@ export function normalise(raw) {
       doi: c.doi || c.addons?.doi?.url || null,
     });
   }
+  const itemsById = new Map(items.map((it) => [it.id, it]));
+  const sessionList = [];
+  for (const s of raw.sessions || []) {
+    const [start, end] = sessionTime(s);
+    const its = (s.contentIds || []).map((id) => itemsById.get(id)).filter(Boolean);
+    if (start == null && !its.length) continue;
+    const type = s.typeId != null ? types.get(s.typeId)?.name || '' : '';
+    sessionList.push({
+      id: s.id,
+      name: s.name || 'Untitled session',
+      start, end,
+      room: s.roomId != null ? rooms.get(s.roomId)?.name || '' : '',
+      type: type || its[0]?.type || '',
+      chairs: (s.chairIds || []).map((id) => personName(people.get(id))).filter(Boolean),
+      items: its,
+    });
+  }
   const conf = raw.conference || {};
   return {
     conference: { name: conf.shortName || conf.name || 'CHI', year: conf.year, timeZone: conf.timeZoneName || null },
     items,
+    sessions: sessionList,
   };
 }
 
 export function makeFormatter(conf) {
   let tz = conf.timeZone;
   try { if (tz) new Intl.DateTimeFormat('en', { timeZone: tz }).format(0); } catch { tz = null; }
-  const f = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: tz || 'UTC' });
-  return (ms) => (Number.isFinite(ms) ? f.format(ms) : 'Time to be announced');
+  const zone = tz || 'UTC';
+  const f = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: zone });
+  const fmt = (ms) => (Number.isFinite(ms) ? f.format(ms) : 'Time to be announced');
+  const t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone });
+  const d = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone });
+  const k = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone });
+  fmt.time = (ms) => (Number.isFinite(ms) ? t.format(ms) : '');
+  fmt.day = (ms) => (Number.isFinite(ms) ? d.format(ms) : 'Unscheduled');
+  fmt.key = (ms) => (Number.isFinite(ms) ? k.format(ms) : 'none');
+  return fmt;
 }

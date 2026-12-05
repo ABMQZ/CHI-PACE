@@ -3,8 +3,8 @@ import { buildIndex, recommend, tokenize, trendFor } from './recommend.js';
 
 const $ = (s) => document.querySelector(s);
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('kindred:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('kindred:' + k, JSON.stringify(v)); } catch { /* unavailable */ } },
+  get(k, d) { try { const v = localStorage.getItem('pace:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('pace:' + k, JSON.stringify(v)); } catch { /* unavailable */ } },
 };
 
 const state = {
@@ -74,6 +74,7 @@ async function load(key) {
   state.result = null;
   $('#status').textContent = `${state.data.conference.name}: ${state.data.items.length} papers, posters and other items.`;
   renderOverview();
+  setupProgramme();
   render();
 }
 
@@ -128,6 +129,7 @@ function toggleSave(it) {
   else { state.saved.add(it.id); announce('Saved.'); }
   persist();
   render();
+  if (prog.mode === 'content') renderProgramme();
 }
 
 // ---------- views ----------
@@ -241,11 +243,80 @@ function renderOverview() {
   const counts = new Map();
   for (const it of items) { const k = it.type || it.track || 'Other'; counts.set(k, (counts.get(k) || 0) + 1); }
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-  $('#formats').replaceChildren(...top.map(([k, n]) => el('li', {}, el('b', {}, String(n)), ' ', k)));
   const sessions = new Set(items.map((it) => it.sessionId).filter((x) => x != null)).size;
   const label = FEEDS[state.feed].label;
   $('#fact-programme').textContent = `${items.length.toLocaleString('en')} items in ${sessions.toLocaleString('en')} sessions (${label})`;
 }
+
+// ---------- programme browser ----------
+const prog = { day: 'all', mode: 'session', layout: 'list', sort: 'time', q: '', type: '', limit: 60, seed: 1 };
+function setupProgramme() {
+  const fmt = state.fmt;
+  const keys = [...new Set(state.data.sessions.map((s) => fmt.key(s.start)))].sort();
+  const days = keys.map((k) => ({ key: k, label: k === 'none' ? 'Unscheduled' : fmt.day(state.data.sessions.find((s) => fmt.key(s.start) === k).start) }));
+  const mk = (key, label) => el('button', { type: 'button', 'data-day': key, 'aria-pressed': String(prog.day === key), onclick: () => { prog.day = key; prog.limit = 60; renderProgramme(); } }, label);
+  if (prog.day !== 'all' && !keys.includes(prog.day)) prog.day = 'all';
+  $('#pdays').replaceChildren(mk('all', 'All days'), ...days.map((d) => mk(d.key, d.label)));
+  const types = [...new Set([...state.data.sessions.map((s) => s.type), ...state.data.items.map((it) => it.type)].filter(Boolean))].sort();
+  $('#ptype').replaceChildren(el('option', { value: '' }, 'All types'), ...types.map((t) => el('option', { value: t }, t)));
+  prog.type = '';
+  renderProgramme();
+}
+function shuffleKey(id) { let x = (id * 2654435761 + prog.seed * 97) >>> 0; x ^= x >>> 15; return x; }
+function sortList(list, titleOf) {
+  if (prog.sort === 'title') return list.sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+  if (prog.sort === 'shuffle') return list.sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id));
+  return list.sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity) || titleOf(a).localeCompare(titleOf(b)));
+}
+function sessionCard(s) {
+  const tid = `ps-${s.id}`;
+  return el('li', { class: 'card pcard' },
+    el('div', { class: 'meta' },
+      el('span', {}, el('strong', {}, `${state.fmt.day(s.start)} · ${state.fmt.time(s.start)}–${state.fmt.time(s.end)}`)),
+      s.room ? el('span', {}, s.room) : null),
+    el('h3', { id: tid }, s.name),
+    el('div', { class: 'chips' }, s.type ? el('span', { class: 'chip' }, s.type) : null, el('span', { class: 'chip' }, `${s.items.length} item${s.items.length === 1 ? '' : 's'}`)),
+    s.chairs.length ? el('p', { class: 'authors' }, 'Chair: ' + s.chairs.join(', ')) : null,
+    s.items.length ? el('details', {}, el('summary', {}, 'What is in this session'),
+      el('ul', {}, s.items.map((it) => el('li', {},
+        el('span', {}, it.title),
+        el('button', { type: 'button', class: state.saved.has(it.id) ? 'add mini-btn' : 'ghost mini-btn', 'aria-pressed': String(state.saved.has(it.id)), 'aria-label': `Save ${it.title}`, onclick: () => { toggleSave(it); renderProgramme(); } }, state.saved.has(it.id) ? 'Saved ✓' : 'Save'))))) : null);
+}
+function renderProgramme() {
+  if (!state.data) return;
+  for (const b of document.querySelectorAll('#pdays button')) b.setAttribute('aria-pressed', String(b.dataset.day === prog.day));
+  $('#mode-session').setAttribute('aria-pressed', String(prog.mode === 'session'));
+  $('#mode-content').setAttribute('aria-pressed', String(prog.mode === 'content'));
+  $('#lay-list').setAttribute('aria-pressed', String(prog.layout === 'list'));
+  $('#lay-gallery').setAttribute('aria-pressed', String(prog.layout === 'gallery'));
+  for (const b of document.querySelectorAll('[data-sort]')) b.setAttribute('aria-pressed', String(b.dataset.sort === prog.sort));
+  $('#plist').className = 'plist ' + prog.layout;
+  const words = prog.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const inDay = (ms) => prog.day === 'all' || state.fmt.key(ms) === prog.day;
+  let list;
+  if (prog.mode === 'session') {
+    list = state.data.sessions.filter((s) => inDay(s.start) && (!prog.type || s.type === prog.type) && (!words.length || words.every((w) =>
+      `${s.name} ${s.room} ${s.chairs.join(' ')} ${s.items.map((it) => it.title + ' ' + it.authors.map((a) => a.name).join(' ')).join(' ')}`.toLowerCase().includes(w))));
+    sortList(list, (s) => s.name);
+  } else {
+    list = state.data.items.filter((it) => inDay(it.start) && (!prog.type || it.type === prog.type) && (!words.length || words.every((w) =>
+      `${it.title} ${it.keywords.join(' ')} ${it.authors.map((a) => a.name).join(' ')} ${it.room} ${it.session}`.toLowerCase().includes(w))));
+    sortList(list, (it) => it.title);
+  }
+  const shown = list.slice(0, prog.limit);
+  $('#pcount').textContent = `${list.length.toLocaleString('en')} ${prog.mode === 'session' ? 'sessions' : 'papers and talks'}${list.length > shown.length ? `, showing ${shown.length}` : ''}`;
+  $('#plist').replaceChildren(...shown.map((x) => (prog.mode === 'session' ? sessionCard(x) : itemCard(x, { prefix: 'pc' }))));
+  $('#pmore').hidden = list.length <= shown.length;
+}
+let ptimer;
+$('#pq').addEventListener('input', (e) => { clearTimeout(ptimer); ptimer = setTimeout(() => { prog.q = e.target.value; prog.limit = 60; renderProgramme(); }, 150); });
+$('#ptype').addEventListener('change', (e) => { prog.type = e.target.value; prog.limit = 60; renderProgramme(); });
+$('#mode-session').addEventListener('click', () => { prog.mode = 'session'; prog.limit = 60; renderProgramme(); });
+$('#mode-content').addEventListener('click', () => { prog.mode = 'content'; prog.limit = 60; renderProgramme(); });
+$('#lay-list').addEventListener('click', () => { prog.layout = 'list'; renderProgramme(); });
+$('#lay-gallery').addEventListener('click', () => { prog.layout = 'gallery'; renderProgramme(); });
+for (const b of document.querySelectorAll('[data-sort]')) b.addEventListener('click', () => { prog.sort = b.dataset.sort; if (prog.sort === 'shuffle') prog.seed += 1; renderProgramme(); });
+$('#pmore').addEventListener('click', () => { prog.limit += 60; renderProgramme(); });
 
 // ---------- site menu ----------
 const menuBtn = $('.menu-btn');
@@ -269,23 +340,23 @@ $('#trend-btn').addEventListener('click', loadTrend);
 $('#export').addEventListener('click', () => {
   const fmt = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = (t) => String(t).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (m) => '\\' + m);
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CHI Kindred//EN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PACE//EN'];
   for (const id of state.saved) {
     const it = itemById(id);
     if (!it?.start) continue;
-    lines.push('BEGIN:VEVENT', `UID:chi-kindred-${it.id}@local`, `DTSTAMP:${fmt(Date.now())}`, `DTSTART:${fmt(it.start)}`, `DTEND:${fmt(it.end || it.start + 3600000)}`, `SUMMARY:${esc(it.title)}`, `LOCATION:${esc(it.room)}`, 'END:VEVENT');
+    lines.push('BEGIN:VEVENT', `UID:chi-pace-${it.id}@local`, `DTSTAMP:${fmt(Date.now())}`, `DTSTART:${fmt(it.start)}`, `DTEND:${fmt(it.end || it.start + 3600000)}`, `SUMMARY:${esc(it.title)}`, `LOCATION:${esc(it.room)}`, 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
-  download('chi-kindred.ics', 'text/calendar', lines.join('\r\n'));
+  download('chi-pace.ics', 'text/calendar', lines.join('\r\n'));
   announce('Calendar file downloaded.');
 });
 $('#export-md').addEventListener('click', () => {
   const md = [`# My ${state.data.conference.name} reading list`, '', ...[...state.saved].map(itemById).filter(Boolean).map((it) => `- **${it.title}** (${it.authors.map((a) => a.name).join(', ')})${it.doi ? ' ' + it.doi : ''}`)].join('\n');
-  download('chi-kindred-reading-list.md', 'text/markdown', md);
+  download('chi-pace-reading-list.md', 'text/markdown', md);
   announce('Reading list downloaded.');
 });
 
 applyPrefs();
 load(FEEDS[state.feed] ? state.feed : 'sandbox');
 // expose for quick debugging in the console
-window.kindred = { state, tokenize };
+window.pace = { state, tokenize };
