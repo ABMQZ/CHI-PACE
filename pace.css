@@ -159,3 +159,7 @@ dialog#display h2 { margin-top: 0; color: var(--accent); }
 .pcard details li .icon-btn { min-height: 36px; }
 .plist.gallery .abs { display: none; }
 @media (max-width: 640px) { .icon-label { display: none; } .toggles { flex-direction: column; gap: 0; } }
+.welcome { margin: 0 0 1rem; padding: 0; }
+.welcome p { margin: 0 0 1rem; font-size: 1.05rem; }
+.welcome .sign { max-width: none; padding: 0; color: var(--text); font-weight: 700; font-size: 1rem; }
+.welcome .sign span { font-weight: 400; color: var(--muted); }
