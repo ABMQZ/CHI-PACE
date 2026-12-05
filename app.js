@@ -7,7 +7,9 @@ const store = {
 };
 
 const state = { feed: store.get('feed', 'sandbox'), data: null, fmt: null, saved: new Set(), prefs: store.get('prefs', {}) };
-const prog = { day: 'all', mode: 'session', layout: 'list', sort: 'time', q: '', type: '', limit: 60, seed: 1, onlySaved: false };
+const prog = { day: 'all', mode: 'session', layout: 'list', sort: 'time', q: '', types: new Set(), limit: 60, seed: 1, onlySaved: false, soon: false, awards: false };
+const DOTS = ['#294270', '#d94647', '#c98f13', '#0a5794', '#2e7d4f', '#8e44ad', '#ef7424', '#d85274', '#55606b', '#1b8a8a'];
+const typeColor = new Map();
 const AUTHOR_LIMIT = 6;
 
 function el(tag, attrs = {}, ...kids) {
@@ -59,8 +61,8 @@ async function load(key) {
 }
 
 function toggleSave(it) {
-  if (state.saved.has(it.id)) { state.saved.delete(it.id); announce(`Removed “${it.title}” from saved.`); }
-  else { state.saved.add(it.id); announce(`Saved “${it.title}”.`); }
+  if (state.saved.has(it.id)) { state.saved.delete(it.id); announce(`Removed “${it.title}” from my schedule.`); }
+  else { state.saved.add(it.id); announce(`Added “${it.title}” to my schedule.`); }
   store.set('saved:' + state.feed, [...state.saved]);
   renderProgramme();
 }
@@ -78,34 +80,38 @@ function authorLine(authors) {
   p.append(el('button', { type: 'button', class: 'linkish', 'aria-label': `Show all ${names.length} authors`, onclick: () => { p.textContent = names.join(', '); } }, `and ${names.length - AUTHOR_LIMIT} more`));
   return p;
 }
+function typeChip(t) {
+  if (!t) return null;
+  return el('span', { class: 'tchip' }, el('span', { class: 'dot', style: `background:${typeColor.get(t) || '#55606b'}`, 'aria-hidden': 'true' }), t);
+}
+function when(start, end) {
+  if (!Number.isFinite(start)) return 'Time to be announced';
+  return `${state.fmt.day(start)} | ${state.fmt.time(start)}${Number.isFinite(end) ? ' – ' + state.fmt.time(end) : ''}`;
+}
+function clockBtn(it) {
+  const on = state.saved.has(it.id);
+  return el('button', { type: 'button', class: `icon-btn${on ? ' on' : ''}`, 'aria-pressed': String(on), 'aria-label': `${on ? 'Remove from' : 'Add to'} my schedule: ${it.title}`, title: on ? 'In my schedule' : 'Add to my schedule', onclick: () => toggleSave(it) },
+    el('span', { 'aria-hidden': 'true' }, on ? '✓' : '+'), el('span', { class: 'icon-label' }, on ? 'In schedule' : 'Schedule'));
+}
 function itemCard(it) {
-  return el('li', { class: 'card pcard' },
-    el('div', { class: 'meta' },
-      el('span', {}, el('strong', {}, `${state.fmt.day(it.start)} · ${state.fmt.time(it.start)}`)),
-      it.room ? el('span', {}, it.room) : null,
-      it.session ? el('span', {}, it.session) : null),
+  const abs = it.abstract ? (it.abstract.length > 240 ? it.abstract.slice(0, 237).trimEnd() + '…' : it.abstract) : '';
+  return el('li', { class: `card pcard${state.saved.has(it.id) ? ' planned' : ''}` },
+    el('div', { class: 'ctop' }, el('div', { class: 'chips' }, typeChip(it.type), it.awards.map((a) => el('span', { class: 'chip award' }, '★ ' + a))), clockBtn(it)),
     el('h3', {}, it.title),
-    el('div', { class: 'chips' },
-      it.type ? el('span', { class: 'chip' }, it.type) : null,
-      it.awards.map((a) => el('span', { class: 'chip award' }, '★ ' + a))),
     authorLine(it.authors),
-    it.abstract ? el('details', {}, el('summary', {}, 'Abstract'), el('p', {}, it.abstract)) : null,
-    el('div', { class: 'row' }, saveButton(it)));
+    el('p', { class: 'when' }, when(it.start, it.end), it.room ? ` · ${it.room}` : ''),
+    abs ? el('p', { class: 'abs' }, abs) : null,
+    it.abstract && it.abstract.length > 240 ? el('details', {}, el('summary', {}, 'Full abstract'), el('p', {}, it.abstract)) : null);
 }
 function sessionCard(s) {
   const nSaved = s.items.filter((it) => state.saved.has(it.id)).length;
   return el('li', { class: `card pcard${nSaved ? ' planned' : ''}` },
-    el('div', { class: 'meta' },
-      el('span', {}, el('strong', {}, `${state.fmt.day(s.start)} · ${state.fmt.time(s.start)}–${state.fmt.time(s.end)}`)),
-      s.room ? el('span', {}, s.room) : null),
+    el('div', { class: 'ctop' }, el('div', { class: 'chips' }, typeChip(s.type), el('span', { class: 'chip' }, `${s.items.length} item${s.items.length === 1 ? '' : 's'}`), nSaved ? el('span', { class: 'chip cost' }, `${nSaved} in my schedule`) : null)),
     el('h3', {}, s.name),
-    el('div', { class: 'chips' },
-      s.type ? el('span', { class: 'chip' }, s.type) : null,
-      el('span', { class: 'chip' }, `${s.items.length} item${s.items.length === 1 ? '' : 's'}`),
-      nSaved ? el('span', { class: 'chip cost' }, `${nSaved} saved`) : null),
+    el('p', { class: 'when' }, when(s.start, s.end), s.room ? ` · ${s.room}` : ''),
     s.chairs.length ? el('p', { class: 'authors' }, 'Chair: ' + s.chairs.join(', ')) : null,
     s.items.length ? el('details', {}, el('summary', {}, 'What is in this session'),
-      el('ul', {}, s.items.map((it) => el('li', {}, el('span', {}, it.title), saveButton(it))))) : null);
+      el('ul', {}, s.items.map((it) => el('li', {}, el('span', {}, it.title), clockBtn(it))))) : null);
 }
 
 // ---------- programme browser ----------
@@ -116,9 +122,23 @@ function setupProgramme() {
   const mk = (key, label) => el('button', { type: 'button', 'data-day': key, 'aria-pressed': String(prog.day === key), onclick: () => { prog.day = key; prog.limit = 60; renderProgramme(); } }, label);
   $('#pdays').replaceChildren(mk('all', 'All days'), ...keys.map((k) => mk(k, k === 'none' ? 'Unscheduled' : fmt.day(state.data.sessions.find((s) => fmt.key(s.start) === k).start))));
   const types = [...new Set([...state.data.sessions.map((s) => s.type), ...state.data.items.map((it) => it.type)].filter(Boolean))].sort();
-  $('#ptype').replaceChildren(el('option', { value: '' }, 'All types'), ...types.map((t) => el('option', { value: t }, t)));
-  prog.type = '';
+  typeColor.clear();
+  types.forEach((t, i) => typeColor.set(t, DOTS[i % DOTS.length]));
+  prog.types = new Set();
+  $('#ptypes').replaceChildren(...types.map((t) => el('label', { class: 'check' },
+    el('input', { type: 'checkbox', value: t, onchange: (e) => { if (e.target.checked) prog.types.add(t); else prog.types.delete(t); prog.limit = 60; renderProgramme(); } }),
+    el('span', { class: 'dot', style: `background:${typeColor.get(t)}`, 'aria-hidden': 'true' }), t)));
   renderProgramme();
+}
+function nowMs() {
+  const all = state.data.sessions.map((x) => x.start).filter(Number.isFinite);
+  const first = Math.min(...all); const last = Math.max(...all);
+  const real = Date.now();
+  if (real >= first && real <= last) { $('#soon-note').hidden = true; return real; }
+  const demo = first + 90 * 60000;
+  $('#soon-note').hidden = !prog.soon;
+  $('#soon-note').textContent = `The conference has not started, so "Happening soon" pretends it is ${state.fmt.day(demo)}, ${state.fmt.time(demo)}.`;
+  return demo;
 }
 function shuffleKey(id) { let x = (id * 2654435761 + prog.seed * 97) >>> 0; x ^= x >>> 15; return x; }
 function sortList(list, titleOf) {
@@ -138,16 +158,20 @@ function renderProgramme() {
   $('#saved-count').textContent = state.saved.size;
   $('#export').disabled = state.saved.size === 0;
   const words = prog.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const inDay = (ms) => prog.day === 'all' || state.fmt.key(ms) === prog.day;
+  const now = nowMs();
+  const inDay = (ms) => (prog.day === 'all' || state.fmt.key(ms) === prog.day) && (!prog.soon || (Number.isFinite(ms) && ms >= now - 15 * 60000 && ms <= now + 90 * 60000));
+  const typeOk = (t) => !prog.types.size || prog.types.has(t);
+  const nf = prog.types.size + (prog.soon ? 1 : 0) + (prog.onlySaved ? 1 : 0) + (prog.awards ? 1 : 0);
+  $('#filter-n').hidden = nf === 0; $('#filter-n').textContent = nf;
   let list;
   if (prog.mode === 'session') {
-    list = state.data.sessions.filter((s) => inDay(s.start) && (!prog.type || s.type === prog.type) &&
-      (!prog.onlySaved || s.items.some((it) => state.saved.has(it.id))) &&
+    list = state.data.sessions.filter((s) => inDay(s.start) && typeOk(s.type) &&
+      (!prog.onlySaved || s.items.some((it) => state.saved.has(it.id))) && (!prog.awards || s.items.some((it) => it.awards.length)) &&
       (!words.length || words.every((w) => `${s.name} ${s.room} ${s.chairs.join(' ')} ${s.items.map((it) => it.title + ' ' + it.authors.map((a) => a.name).join(' ')).join(' ')}`.toLowerCase().includes(w))));
     sortList(list, (s) => s.name);
   } else {
-    list = state.data.items.filter((it) => inDay(it.start) && (!prog.type || it.type === prog.type) &&
-      (!prog.onlySaved || state.saved.has(it.id)) &&
+    list = state.data.items.filter((it) => inDay(it.start) && typeOk(it.type) &&
+      (!prog.onlySaved || state.saved.has(it.id)) && (!prog.awards || it.awards.length) &&
       (!words.length || words.every((w) => `${it.title} ${it.keywords.join(' ')} ${it.authors.map((a) => a.name).join(' ')} ${it.room} ${it.session}`.toLowerCase().includes(w))));
     sortList(list, (it) => it.title);
   }
@@ -160,7 +184,18 @@ function renderProgramme() {
 // ---------- wiring ----------
 let ptimer;
 $('#pq').addEventListener('input', (e) => { clearTimeout(ptimer); ptimer = setTimeout(() => { prog.q = e.target.value; prog.limit = 60; renderProgramme(); }, 150); });
-$('#ptype').addEventListener('change', (e) => { prog.type = e.target.value; prog.limit = 60; renderProgramme(); });
+const fp = $('#filters'), fb = $('#filters-btn');
+const setFilters = (open) => { fp.hidden = !open; fb.setAttribute('aria-expanded', String(open)); };
+fb.addEventListener('click', () => setFilters(fp.hidden));
+$('#close-filters').addEventListener('click', () => { setFilters(false); fb.focus(); });
+$('#types-all').addEventListener('click', () => { for (const c of document.querySelectorAll('#ptypes input')) { c.checked = true; prog.types.add(c.value); } renderProgramme(); });
+$('#types-none').addEventListener('click', () => { for (const c of document.querySelectorAll('#ptypes input')) c.checked = false; prog.types.clear(); renderProgramme(); });
+$('#soon').addEventListener('change', (e) => { prog.soon = e.target.checked; prog.limit = 60; renderProgramme(); });
+$('#awards-only').addEventListener('change', (e) => { prog.awards = e.target.checked; prog.limit = 60; renderProgramme(); });
+$('#clear-filters').addEventListener('click', () => {
+  for (const c of document.querySelectorAll('#filters input')) c.checked = false;
+  prog.types.clear(); prog.soon = false; prog.onlySaved = false; prog.awards = false; prog.limit = 60; renderProgramme();
+});
 $('#mode-session').addEventListener('click', () => { prog.mode = 'session'; prog.limit = 60; renderProgramme(); });
 $('#mode-content').addEventListener('click', () => { prog.mode = 'content'; prog.limit = 60; renderProgramme(); });
 $('#lay-list').addEventListener('click', () => { prog.layout = 'list'; renderProgramme(); });

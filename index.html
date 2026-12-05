@@ -76,31 +76,48 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <label for="pq" class="sr-only">Search the programme</label>
         <input id="pq" type="search" autocomplete="off" placeholder="Search sessions, papers, people, rooms">
+        <button type="submit" class="go" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
       </form>
-      <div class="ptabs" id="pdays" role="group" aria-label="Day"></div>
+      <div class="tabrow">
+        <div class="ptabs" id="pdays" role="group" aria-label="Day"></div>
+        <button type="button" id="filters-btn" class="filters-btn" aria-expanded="false" aria-controls="filters">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>Filters <span id="filter-n" class="count" hidden>0</span></button>
+      </div>
+      <div id="filters" class="filters-panel" hidden>
+        <fieldset class="types">
+          <legend>Type</legend>
+          <div class="type-actions"><button type="button" id="types-all" class="linkish">Select all</button> · <button type="button" id="types-none" class="linkish">Clear</button></div>
+          <div id="ptypes" class="type-grid"></div>
+        </fieldset>
+        <div class="toggles">
+          <label class="switch"><input type="checkbox" role="switch" id="soon"><span class="track" aria-hidden="true"></span>Happening soon</label>
+          <label class="switch"><input type="checkbox" role="switch" id="only-saved"><span class="track" aria-hidden="true"></span><span>Only my schedule (<span id="saved-count">0</span>)</span></label>
+          <label class="switch"><input type="checkbox" role="switch" id="awards-only"><span class="track" aria-hidden="true"></span>Award winners only</label>
+        </div>
+        <p id="soon-note" class="muted" hidden></p>
+        <div class="filter-actions"><button type="button" id="clear-filters" class="linkish">Clear selections</button><button type="button" id="close-filters" class="linkish">Close</button></div>
+      </div>
       <div class="pbar">
         <div class="seg" role="group" aria-label="Show">
           <button type="button" id="mode-session" aria-pressed="true">Sessions</button>
-          <button type="button" id="mode-content" aria-pressed="false">Papers &amp; talks</button>
+          <button type="button" id="mode-content" aria-pressed="false">Content</button>
         </div>
-        <label class="pfilter">Type
-          <select id="ptype"><option value="">All types</option></select>
-        </label>
         <div class="seg" role="group" aria-label="Layout">
           <button type="button" id="lay-list" aria-pressed="true">List</button>
           <button type="button" id="lay-gallery" aria-pressed="false">Gallery</button>
         </div>
+      </div>
+      <div class="sortrow">
         <div class="seg" role="group" aria-label="Sort by">
-          <span class="seg-label">Sort</span>
-          <button type="button" data-sort="time" aria-pressed="true">Time</button>
+          <span class="seg-label">Sort by:</span>
+          <button type="button" data-sort="time" aria-pressed="true">Time ↑</button>
           <button type="button" data-sort="title" aria-pressed="false">Title</button>
           <button type="button" data-sort="shuffle" aria-pressed="false">Shuffle</button>
         </div>
       </div>
       <p id="status" class="status" role="status">Loading programme…</p>
       <div class="prow"><p id="pcount" class="muted" aria-live="polite"></p>
-        <span class="saved-tools"><label class="check"><input type="checkbox" id="only-saved"> Only my saved (<span id="saved-count">0</span>)</label>
-        <button type="button" id="export" class="ghost">Add saved to calendar</button></span></div>
+        <button type="button" id="export" class="ghost">Export my schedule (.ics)</button></div>
       <ol id="plist" class="plist"></ol>
       <button type="button" id="pmore" class="ghost" hidden>Show more</button>
     </div>
