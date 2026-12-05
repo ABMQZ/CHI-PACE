@@ -59,7 +59,7 @@ export function normalise(raw) {
       title: c.title || 'Untitled',
       abstract: c.abstract || '',
       keywords: [...new Set([...(c.keywords || []), ...(c.tags || [])].filter((k) => typeof k === 'string' && k.trim()).map((k) => k.trim()))],
-      type: c.typeId != null ? types.get(c.typeId)?.name || '' : '',
+      type: c.typeId != null ? types.get(c.typeId)?.displayName || types.get(c.typeId)?.name || '' : '',
       track: c.trackId != null ? tracks.get(c.trackId)?.name || '' : '',
       awards: (c.recognitionIds || []).map((id) => recognitions.get(id)?.name).filter(Boolean),
       authors,
@@ -77,7 +77,7 @@ export function normalise(raw) {
     const [start, end] = sessionTime(s);
     const its = (s.contentIds || []).map((id) => itemsById.get(id)).filter(Boolean);
     if (start == null && !its.length) continue;
-    const type = s.typeId != null ? types.get(s.typeId)?.name || '' : '';
+    const type = s.typeId != null ? types.get(s.typeId)?.displayName || types.get(s.typeId)?.name || '' : '';
     sessionList.push({
       id: s.id,
       name: s.name || 'Untitled session',
@@ -93,6 +93,7 @@ export function normalise(raw) {
     conference: { name: conf.shortName || conf.name || 'CHI', year: conf.year, timeZone: conf.timeZoneName || null },
     items,
     sessions: sessionList,
+    typeColors: new Map((raw.contentTypes || []).filter((t) => t.color).map((t) => [t.displayName || t.name, t.color])),
   };
 }
 

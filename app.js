@@ -48,7 +48,8 @@ async function load(key) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     state.data = normalise(await r.json());
   } catch (e) {
-    $('#status').textContent = `Could not load the programme (${e.message}). Check your connection and try again.`;
+    console.error('PACE load failed', key, e);
+    $('#status').textContent = `Could not load ${FEEDS[key].label} (${e.message}).`;
     return;
   }
   state.fmt = makeFormatter(state.data.conference);
@@ -123,7 +124,7 @@ function setupProgramme() {
   $('#pdays').replaceChildren(mk('all', 'All days'), ...keys.map((k) => mk(k, k === 'none' ? 'Unscheduled' : fmt.day(state.data.sessions.find((s) => fmt.key(s.start) === k).start))));
   const types = [...new Set([...state.data.sessions.map((s) => s.type), ...state.data.items.map((it) => it.type)].filter(Boolean))].sort();
   typeColor.clear();
-  types.forEach((t, i) => typeColor.set(t, DOTS[i % DOTS.length]));
+  types.forEach((t, i) => typeColor.set(t, state.data.typeColors?.get(t) || DOTS[i % DOTS.length]));
   prog.types = new Set();
   $('#ptypes').replaceChildren(...types.map((t) => el('label', { class: 'check' },
     el('input', { type: 'checkbox', value: t, onchange: (e) => { if (e.target.checked) prog.types.add(t); else prog.types.delete(t); prog.limit = 60; renderProgramme(); } }),
