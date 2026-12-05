@@ -265,3 +265,10 @@ html.calm .dial-list { display: flex; }
   .site-nav { background: var(--hero-tone); }
 }
 html.contrast .dial-bar, html.contrast .site { background: #000; }
+/* header: nav next to Aa, thin logo type */
+.site-nav { margin-left: auto; }
+.aa-btn { margin-left: 0; order: 0; }
+@media (min-width: 641px) { .aa-btn { order: 0; } }
+.logo .word { font-family: var(--thin); font-weight: 300; letter-spacing: 1px; }
+.logo .word b { font-weight: 300; }
+.logo .bridge { top: 6px; } .logo { padding-bottom: 8px; }
